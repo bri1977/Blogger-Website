@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; }
+        .navbar { background: #333; color: white; padding: 1rem; }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 1rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .blog-form { background: #f4f4f4; padding: 2rem; margin-bottom: 2rem; border-radius: 5px; }
+        .form-group { margin-bottom: 1rem; }
+        input, textarea { width: 100%; padding: 0.5rem; margin-top: 0.5rem; }
+        button { background: #333; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        .blog-item { border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 5px; }
+        .blog-actions { margin-top: 1rem; }
+        .btn { padding: 5px 10px; margin-right: 10px; text-decoration: none; border-radius: 3px; }
+        .btn-edit { background: #007bff; color: white; }
+        .btn-delete { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1>User Dashboard</h1>
+            <div class="nav-links">
+                <span id="userInfo">Loading...</span>
+                <a href="/">Home</a>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="blog-form">
+            <h3>Create New Blog</h3>
+            <form id="blogForm">
+                <div class="form-group">
+                    <label>Title:</label>
+                    <input type="text" id="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Content:</label>
+                    <textarea id="content" rows="5" required></textarea>
+                </div>
+                <button type="submit">Create Blog</button>
+            </form>
+        </div>
+
+        <h3>My Blogs</h3>
+        <div id="blogs-container">
+            <!-- Blogs will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let editingBlogId = null;
+
+        // Check authentication and load user info
+        fetch('/api/user')
+            .then(response => {
+                if (!response.ok) throw new Error('Not authenticated');
+                return response.json();
+            })
+            .then(user => {
+                currentUser = user;
+                document.getElementById('userInfo').textContent = `Welcome, ${user.username}`;
+                loadMyBlogs();
+            })
+            .catch(error => {
+                window.location.href = '/login';
+            });
+
+        // Handle blog form submission
+        document.getElementById('blogForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+
+            const url = editingBlogId ? `/api/blogs/${editingBlogId}` : '/api/blogs';
+            const method = editingBlogId ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('blogForm').reset();
+                    editingBlogId = null;
+                    document.querySelector('button[type="submit"]').textContent = 'Create Blog';
+                    loadMyBlogs();
+                }
+            });
+        });
+
+        function loadMyBlogs() {
+            fetch('/api/blogs')
+                .then(response => response.json())
+                .then(blogs => {
+                    const myBlogs = blogs.filter(blog => blog.authorId === currentUser.id);
+                    const container = document.getElementById('blogs-container');
+                    
+                    if (myBlogs.length === 0) {
+                        container.innerHTML = '<p>You have no blogs yet.</p>';
+                        return;
+                    }
+
+                    container.innerHTML = myBlogs.map(blog => `
+                        <div class="blog-item">
+                            <h4>${blog.title}</h4>
+                            <p>${blog.content}</p>
+                            <small>Created: ${new Date(blog.createdAt).toLocaleString()}</small>
+                            <div class="blog-actions">
+                                <button class="btn btn-edit" onclick="editBlog(${blog.id})">Edit</button>
+                                <button class="btn btn-delete" onclick="deleteBlog(${blog.id})">Delete</button>
+                            </div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function editBlog(blogId) {
+            fetch('/api/blogs')
+                .then(response => response.json())
+                .then(blogs => {
+                    const blog = blogs.find(b => b.id === blogId);
+                    if (blog) {
+                        document.getElementById('title').value = blog.title;
+                        document.getElementById('content').value = blog.content;
+                        editingBlogId = blogId;
+                        document.querySelector('button[type="submit"]').textContent = 'Update Blog';
+                    }
+                });
+        }
+
+        function deleteBlog(blogId) {
+            if (confirm('Are you sure you want to delete this blog?')) {
+                fetch(`/api/blogs/${blogId}`, { method: 'DELETE' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            loadMyBlogs();
+                        }
+                    });
+            }
+        }
+    </script>
+</body>
+</html>

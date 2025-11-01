@@ -1,0 +1,85 @@
+[
+  {
+    "id": 1761819400443,
+    "username": "admin",
+    "password": "admin123",
+    "role": "admin",
+    "createdAt": "2025-10-30T10:16:40.443Z"
+  },
+  {
+    "id": 1761845768356,
+    "username": "buldak",
+    "password": "rose123",
+    "role": "user",
+    "createdAt": "2025-10-30T17:36:08.356Z"
+  },
+  {
+    "id": 1761846117657,
+    "username": "mary jane",
+    "password": "spiderman",
+    "role": "user",
+    "createdAt": "2025-10-30T17:41:57.657Z"
+  },
+  {
+    "id": 1761856883931,
+    "username": "sassy q",
+    "password": "sassy123",
+    "role": "user",
+    "createdAt": "2025-10-30T20:41:23.931Z"
+  },
+  {
+    "id": 1761887031643,
+    "username": "abcd",
+    "password": "abcd123",
+    "role": "user",
+    "createdAt": "2025-10-31T05:03:51.643Z"
+  },
+  {
+    "id": 1761891534007,
+    "username": "mina",
+    "password": "mina123",
+    "role": "user",
+    "createdAt": "2025-10-31T06:18:54.007Z"
+  },
+  {
+    "id": 1761892428511,
+    "username": "Brinda_1161",
+    "password": "jhguuyyugyu",
+    "role": "user",
+    "createdAt": "2025-10-31T06:33:48.511Z"
+  },
+  {
+    "id": 1761903718582,
+    "username": "hey",
+    "password": "hey123",
+    "role": "user",
+    "createdAt": "2025-10-31T09:41:58.582Z"
+  },
+  {
+    "id": 1761998951962,
+    "username": "zoom chai",
+    "password": "zoom123",
+    "role": "user",
+    "createdAt": "2025-11-01T12:09:11.962Z",
+    "reactions": {
+      "1761998994370": "like",
+      "1761891568088": "like"
+    }
+  },
+  {
+    "id": 1762021041466,
+    "username": "brindasharma59",
+    "password": "123456",
+    "role": "user",
+    "createdAt": "2025-11-01T18:17:21.466Z",
+    "reactions": {}
+  },
+  {
+    "id": 1762021139626,
+    "username": "aaa",
+    "password": "aaa123",
+    "role": "user",
+    "createdAt": "2025-11-01T18:18:59.626Z",
+    "reactions": {}
+  }
+]

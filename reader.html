@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>WordPress Reader</title>
+        <style>
+            :root {
+                --background-color: white;
+                --text-color: black;
+                --link-color: black;
+                --header-height: 70px;
+            }
+
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+                background-color: var(--background-color);
+                color: var(--text-color);
+                margin: 0;
+                padding: 0;
+            }
+
+            /* --- Navigation Bar --- */
+            .navbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                height: var(--header-height);
+                padding: 0 40px;
+                background-color: #17171a;
+            }
+
+            .logo {
+                font-size: 20px;
+                font-weight: 700;
+                color: white;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+            }
+
+            .nav-links {
+                display: flex;
+                align-items: center;
+                list-style: none;
+                color: white;
+                margin: 0;
+                padding: 0;
+            }
+
+            .nav-item {
+                margin-right: 25px;
+                color: white;
+            }
+
+            .nav-item a {
+                color: var(--link-color);
+                text-decoration: none;
+                font-size: 14px;
+                font-weight: 500;
+                padding: 10px 0;
+                transition: color 0.3s;
+                color: white;
+            }
+
+            .nav-item a:hover {
+                color: wheat;
+            }
+
+            .nav-item.dropdown a::after {
+                content: ' ▼';
+                font-size: 8px;
+                margin-left: 5px;
+                vertical-align: middle;
+                color: white;
+            }
+
+            .auth-buttons {
+                display: flex;
+                align-items: center;
+                color: white;
+            }
+
+            .auth-button {
+                padding: 8px 15px;
+                font-size: 14px;
+                font-weight: 500;
+                cursor: pointer;
+                border-radius: 4px;
+                margin-left: 15px;
+                text-decoration: none;
+                transition: background-color 0.3s, border-color 0.3s;
+                color: white;
+            }
+
+            #login {
+                background-color: transparent;
+                color: white;
+                border: none;
+            }
+
+            #signup {
+                background-color: transparent;
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.4);
+            }
+
+            #signup:hover {
+                border-color: var(--text-color);
+            }
+
+            .home-nav {
+                padding: 20px 40px;
+                background-color: #f5f5f5;
+            }
+
+            .home-nav a {
+                color: #333;
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+            .home-nav a:hover {
+                text-decoration: underline;
+            }
+
+            .header {
+                max-width: 800px;
+                margin: 0 auto 30px;
+                padding: 0 20px;
+            }
+
+            h1 {
+                color: #17171a;
+                font-size: 36px;
+                border-bottom: 2px solid #e0e0e0;
+                padding-bottom: 10px;
+            }
+
+            /* Dropdown arrow */
+        .nav-item.dropdown > a::after {
+            content: ' ▼';
+            font-size: 8px;
+            margin-left: 5px;
+            vertical-align: middle;
+            color: white;
+        }
+
+        /* --- Dropdown Menu Styles (Dark) --- */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            /* Position below the nav-item */
+            left: -15px;
+            /* Offset to align to the left side of the dropdown content */
+            min-width: 150px;
+            background-color: var(--dropdown-bg);
+            border-radius: 4px;
+            padding: 10px 0;
+            list-style: none;
+            margin: 0;
+            z-index: 1000;
+            /* Hide by default */
+            display: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .nav-item.dropdown:hover .dropdown-menu {
+            /* Show on hover */
+            display: block;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dropdown-menu li a {
+            padding: 8px 15px;
+            display: block;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.8);
+            /* Light text for dark menu */
+        }
+
+        .dropdown-menu li a:hover {
+            background-color: var(--dropdown-hover-bg);
+            color: var(--text-color);
+        }
+        /* --- End Dropdown Menu Styles --- */
+            /* --- Blog List and Cards --- */
+            #blog-list {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 0 20px;
+            }
+
+            .blog-card {
+                background-color: white;
+                padding: 25px;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                transition: transform 0.2s;
+                border: 1px solid #e0e0e0;
+            }
+
+            .blog-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            }
+
+            .blog-card h2 {
+                margin-top: 0;
+                color: #2271b1;
+                font-size: 24px;
+            }
+
+            .blog-card p {
+                line-height: 1.6;
+                color: #444;
+            }
+
+            .blog-content-preview {
+                max-height: 150px;
+                overflow: hidden;
+                position: relative;
+                margin-bottom: 15px;
+            }
+
+            .blog-content-preview::after {
+                content: "";
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 40px;
+                background: linear-gradient(transparent, white);
+            }
+
+            .blog-meta {
+                font-size: 14px;
+                color: #666;
+                margin-bottom: 15px;
+            }
+
+            .blog-meta span {
+                margin-right: 15px;
+            }
+
+            /* --- Continue Reading Link --- */
+            .read-more {
+                display: inline-block;
+                margin-top: 10px;
+                color: #2271b1;
+                text-decoration: none;
+                font-weight: 600;
+                margin-right: 20px;
+                cursor: pointer;
+            }
+
+            .read-more:hover {
+                text-decoration: underline;
+            }
+
+            /* --- Actions (Like/Dislike Buttons) --- */
+            .actions {
+                margin-top: 15px;
+                display: flex;
+                align-items: center;
+            }
+
+            .actions button {
+                background-color: #f0f0f0;
+                border: 1px solid #ddd;
+                padding: 8px 12px;
+                margin-left: 10px;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: background-color 0.2s;
+                font-weight: 500;
+                color: #333;
+            }
+
+            .actions button:first-child {
+                margin-left: 0;
+            }
+
+            .actions button:hover {
+                background-color: #e5e5e5;
+            }
+
+            .actions button.like:hover {
+                background-color: #d2eef7;
+            }
+
+            .actions button.dislike:hover {
+                background-color: #ffe0e0;
+            }
+
+            .actions button.like.active {
+                background-color: #4CAF50;
+                color: white;
+            }
+
+            .actions button.dislike.active {
+                background-color: #f44336;
+                color: white;
+            }
+
+            .like-count,
+            .dislike-count {
+                margin-left: 5px;
+                font-weight: bold;
+            }
+
+            /* --- Modal Styling --- */
+            .modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.7);
+                z-index: 1000;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .modal-content {
+                background-color: white;
+                padding: 30px;
+                border-radius: 8px;
+                max-width: 700px;
+                max-height: 80vh;
+                width: 90%;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+                position: relative;
+                overflow-y: auto;
+            }
+
+            .modal-header {
+                border-bottom: 1px solid #eee;
+                padding-bottom: 15px;
+                margin-bottom: 20px;
+            }
+
+            .modal-title {
+                margin: 0;
+                color: #2271b1;
+                font-size: 24px;
+            }
+
+            .modal-meta {
+                color: #666;
+                font-size: 14px;
+                margin-top: 5px;
+            }
+
+            .modal-body {
+                line-height: 1.6;
+                white-space: pre-line;
+                max-height: 50vh;
+                overflow-y: auto;
+                padding-right: 10px;
+            }
+
+            .modal-close {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                background: none;
+                border: none;
+                font-size: 24px;
+                cursor: pointer;
+                color: #666;
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+            }
+
+            .modal-close:hover {
+                background-color: #f0f0f0;
+                color: #333;
+            }
+
+            /* --- Error Message Styling --- */
+            .error-message {
+                background: #ffe6e6;
+                padding: 20px;
+                border-radius: 8px;
+                border: 1px solid #ffcccc;
+                color: #d63031;
+            }
+
+            .success-message {
+                background: #e6f7e6;
+                padding: 15px;
+                border-radius: 6px;
+                border: 1px solid #c8e6c9;
+                margin-top: 20px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="navbar">
+            <div class="logo">Blogger Website</div>
+
+            <ul class="nav-links">
+                <li class="nav-item dropdown">
+                    <a href="#">Products</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/products/blogging">Blogging</a></li>
+                        <li><a href="/products/ecommerce">E-commerce</a></li>
+                        <li><a href="/products/hosting">Website Hosting</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a href="#">Features</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/features/editor">Gutenberg Editor</a></li>
+                        <li><a href="/features/themes">Themes & Templates</a></li>
+                        <li><a href="/features/seo">SEO Tools</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a href="#">Resources</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="/resources/guides">Guides</a></li>
+                        <li><a href="/resources/support">Support</a></li>
+                        <li><a href="/resources/community">Community</a></li>
+                        <li><a href="/resources/status">System Status</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="#">Plans & Pricing</a></li>
+                <li class="nav-item"><a href="/reader" id="reader-link">Reader</a></li>
+            </ul>
+
+            <div class="auth-buttons">
+                <button id="login" class="auth-button"><a href="/login">Log In</a></button>
+                <button id="signup" class="auth-button"><a href="/sign-up.html">Get started</a></button>
+            </div>
+        </div>
+
+        <nav class="home-nav">
+            <a href="index.html">← Back to Home</a>
+        </nav>
+
+        <div class="header">
+            <h1>Blogger Website Reader Feed</h1>
+        </div>
+
+        <div id="blog-list">
+            <p>Loading blogs...</p>
+        </div>
+
+        <!-- Modal for reading full blog content -->
+        <div id="blogModal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal()">×</button>
+                <div class="modal-header">
+                    <h2 id="modalTitle" class="modal-title"></h2>
+                    <div id="modalAuthor" class="modal-meta"></div>
+                </div>
+                <div id="modalBody" class="modal-body"></div>
+            </div>
+        </div>
+
+        <script>
+            let allBlogs = [];
+            let currentUserId = null;
+
+            // Function to handle like/dislike (server-based)
+            async function handleInteraction(blogId, action) {
+                if (!currentUserId) {
+                    alert('Please log in to like or dislike blogs');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/blogs/${blogId}/reaction`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ reaction: action })
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        updateReactionUI(blogId, result.likes, result.dislikes, result.userReaction);
+                        // Update the local blog data
+                        const blogIndex = allBlogs.findIndex(b => b.id === blogId);
+                        if (blogIndex !== -1) {
+                            allBlogs[blogIndex].likes = result.likes;
+                            allBlogs[blogIndex].dislikes = result.dislikes;
+                            allBlogs[blogIndex].userReaction = result.userReaction;
+                        }
+                    } else {
+                        const errorData = await response.json();
+                        alert(`Error: ${errorData.error || 'Failed to update reaction'}`);
+                    }
+                } catch (error) {
+                    console.error('Network Error:', error);
+                    alert('An error occurred while updating reaction.');
+                }
+            }
+
+            // Update UI for reactions
+            function updateReactionUI(blogId, likes, dislikes, userReaction) {
+                const likeButton = document.querySelector(`.blog-card[data-id="${blogId}"] .like`);
+                const dislikeButton = document.querySelector(`.blog-card[data-id="${blogId}"] .dislike`);
+                const likeCount = document.querySelector(`.blog-card[data-id="${blogId}"] .like-count`);
+                const dislikeCount = document.querySelector(`.blog-card[data-id="${blogId}"] .dislike-count`);
+
+                if (likeButton && dislikeButton && likeCount && dislikeCount) {
+                    // Update counts
+                    likeCount.textContent = likes;
+                    dislikeCount.textContent = dislikes;
+
+                    // Update active states
+                    likeButton.classList.remove('active');
+                    dislikeButton.classList.remove('active');
+
+                    if (userReaction === 'like') {
+                        likeButton.classList.add('active');
+                    } else if (userReaction === 'dislike') {
+                        dislikeButton.classList.add('active');
+                    }
+                }
+            }
+
+            // Function to create a content preview
+            function createContentPreview(content, maxLength = 200) {
+                let cleanContent = content.replace(/\s+/g, ' ').trim();
+                if (cleanContent.length > maxLength) {
+                    cleanContent = cleanContent.substring(0, maxLength) + '...';
+                }
+                return cleanContent;
+            }
+
+            // Load user status
+            async function loadUserStatus() {
+                try {
+                    const response = await fetch('/api/user-status');
+                    const userData = await response.json();
+
+                    if (userData.id) {
+                        currentUserId = userData.id;
+                    } else {
+                        // For anonymous users, create a temporary ID (but they won't be able to react)
+                        currentUserId = null;
+                    }
+                } catch (error) {
+                    console.error('Error fetching user status:', error);
+                    currentUserId = null;
+                }
+            }
+
+            // Load blogs from server
+            async function loadBlogs() {
+                const blogListContainer = document.getElementById('blog-list');
+
+                try {
+                    const response = await fetch('/api/blogs');
+
+                    if (!response.ok) {
+                        throw new Error(`Failed to load blogs: ${response.status} ${response.statusText}`);
+                    }
+
+                    allBlogs = await response.json();
+                    renderBlogs(allBlogs);
+
+                } catch (error) {
+                    console.error('Error loading blogs:', error);
+                    blogListContainer.innerHTML = `
+            <div class="error-message">
+                <h3>Failed to load blog posts 🚨</h3>
+                <p>Error Details: ${error.message}</p>
+                <p>Please check your connection and try again.</p>
+            </div>
+        `;
+                }
+            }
+
+            // Render blogs to the page
+            function renderBlogs(blogs) {
+                const blogListContainer = document.getElementById('blog-list');
+                blogListContainer.innerHTML = '';
+
+                if (blogs.length === 0) {
+                    blogListContainer.innerHTML = '<p>No blog posts found.</p>';
+                    return;
+                }
+
+                blogs.forEach((blog) => {
+                    const blogId = blog.id;
+                    const userReaction = blog.userReaction || null;
+
+                    const card = document.createElement('div');
+                    card.className = 'blog-card';
+                    card.setAttribute('data-id', blogId);
+
+                    const contentPreview = createContentPreview(blog.content);
+
+                    card.innerHTML = `
+            <h2>${blog.title}</h2>
+            <p class="blog-meta">
+                <span>By: ${blog.author}</span>
+                <span>Date: ${new Date(blog.createdAt).toLocaleDateString()}</span>
+            </p>
+            <div class="blog-content-preview">
+                <p>${contentPreview}</p>
+            </div>
+            <div class="actions">
+                <a class="read-more" onclick="readBlog(${blogId})">Continue Reading →</a>
+                
+                <button class="like ${userReaction === 'like' ? 'active' : ''}" onclick="handleInteraction(${blogId}, '${userReaction === 'like' ? 'remove' : 'like'}')">
+                    👍 Like <span class="like-count">${blog.likes || 0}</span>
+                </button>
+                <button class="dislike ${userReaction === 'dislike' ? 'active' : ''}" onclick="handleInteraction(${blogId}, '${userReaction === 'dislike' ? 'remove' : 'dislike'}')">
+                    👎 Dislike <span class="dislike-count">${blog.dislikes || 0}</span>
+                </button>
+            </div>
+        `;
+
+                    blogListContainer.appendChild(card);
+                });
+            }
+
+            // Modal functions
+            function readBlog(blogId) {
+                const blogIdNum = Number(blogId);
+                const blog = allBlogs.find(b => b.id === blogIdNum);
+
+                if (!blog) {
+                    alert("Blog content not found! ID: " + blogId);
+                    return;
+                }
+
+                document.getElementById('modalTitle').textContent = blog.title;
+                document.getElementById('modalAuthor').textContent = `By: ${blog.author} | ${new Date(blog.createdAt).toLocaleString()}`;
+                document.getElementById('modalBody').textContent = blog.content;
+                document.getElementById('blogModal').style.display = 'flex';
+            }
+
+            function closeModal() {
+                document.getElementById('blogModal').style.display = 'none';
+            }
+
+            window.onclick = function (event) {
+                const modal = document.getElementById('blogModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            }
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', async () => {
+                await loadUserStatus();
+                await loadBlogs();
+            });
+        </script>
+    </body>
+
+</html>
